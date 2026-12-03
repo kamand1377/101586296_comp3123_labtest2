@@ -1,32 +1,33 @@
 import { getIconUrl } from '../services/weatherService';
 import { formatDay, formatDate } from '../utils/formatters';
 
-// Main card with day, location, icon, and temperature
+// Large hero section with location, temperature, and icon
 function WeatherCard({ weather }) {
   // Pull out the fields we need
   const { name, sys, main, weather: conditions, dt, timezone } = weather;
   const condition = conditions[0];
 
   return (
-    <section className="weather-card">
-      <div>
-        <h2 className="day">{formatDay(dt, timezone)}</h2>
-        <p className="date">{formatDate(dt, timezone)}</p>
-        <p className="location">
+    <section className="hero">
+      <div className="hero-info">
+        <p className="hero-location">
           {name}, {sys.country}
+        </p>
+        <p className="hero-date">
+          {formatDay(dt, timezone)} · {formatDate(dt, timezone)}
+        </p>
+        <p className="hero-temp">{Math.round(main.temp)}°</p>
+        <p className="hero-desc">{condition.description}</p>
+        <p className="hero-range">
+          H: {Math.round(main.temp_max)}° · L: {Math.round(main.temp_min)}°
         </p>
       </div>
 
       <img
-        className="weather-icon"
+        className="hero-icon"
         src={getIconUrl(condition.icon)}
         alt={condition.description}
       />
-
-      <div>
-        <p className="temp">{Math.round(main.temp)}°C</p>
-        <p className="description">{condition.description}</p>
-      </div>
     </section>
   );
 }

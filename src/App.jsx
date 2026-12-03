@@ -61,12 +61,15 @@ function App() {
   // Icons ending in "n" mean night
   const isNight = weather ? weather.weather[0].icon.endsWith('n') : false;
 
-  return (
+    return (
     <div className={`app theme-${condition} ${isNight ? 'night' : ''}`}>
       <main className="container">
-        <h1 className="title">
-          Weather <span>Now</span>
-        </h1>
+        <header className="header">
+          <h1 className="title">
+            Weather<span>Now</span>
+          </h1>
+          <p className="subtitle">Live conditions for any city</p>
+        </header>
 
         <SearchBar onSearch={handleSearch} loading={loading} />
 
@@ -74,7 +77,7 @@ function App() {
         {loading && !weather && <p className="status">Loading...</p>}
 
         {weather && (
-          <div className="weather-layout">
+          <div className="weather-content">
             <WeatherCard weather={weather} />
             <WeatherDetails weather={weather} />
           </div>

@@ -1,36 +1,37 @@
 import { formatTime } from '../utils/formatters';
 
-// Panel listing the extra weather details
+// Grid of highlight tiles with icons
 function WeatherDetails({ weather }) {
   const { main, wind, visibility, clouds, sys, timezone } = weather;
 
-  // Each row has a label and a value
+  // Each tile has an icon, a label, and a value
   const details = [
-    { label: 'Feels Like', value: `${Math.round(main.feels_like)}°C` },
-    { label: 'Min Temp', value: `${Math.round(main.temp_min)}°C` },
-    { label: 'Max Temp', value: `${Math.round(main.temp_max)}°C` },
-    { label: 'Humidity', value: `${main.humidity}%` },
-    { label: 'Pressure', value: `${main.pressure} hPa` },
+    { icon: '🌡️', label: 'Feels Like', value: `${Math.round(main.feels_like)}°C` },
+    { icon: '💧', label: 'Humidity', value: `${main.humidity}%` },
     // Convert wind from m/s to km/h
-    { label: 'Wind', value: `${Math.round(wind.speed * 3.6)} km/h` },
+    { icon: '🌬️', label: 'Wind', value: `${Math.round(wind.speed * 3.6)} km/h` },
+    { icon: '⏲️', label: 'Pressure', value: `${main.pressure} hPa` },
     // Convert visibility from metres to km
-    { label: 'Visibility', value: `${(visibility / 1000).toFixed(1)} km` },
-    { label: 'Cloudiness', value: `${clouds.all}%` },
-    { label: 'Sunrise', value: formatTime(sys.sunrise, timezone) },
-    { label: 'Sunset', value: formatTime(sys.sunset, timezone) },
+    { icon: '👁️', label: 'Visibility', value: `${(visibility / 1000).toFixed(1)} km` },
+    { icon: '☁️', label: 'Cloudiness', value: `${clouds.all}%` },
+    { icon: '🌅', label: 'Sunrise', value: formatTime(sys.sunrise, timezone) },
+    { icon: '🌇', label: 'Sunset', value: formatTime(sys.sunset, timezone) },
   ];
 
   return (
-    <section className="weather-details">
-      <h3>Today's Details</h3>
-      <ul>
+    <section className="details">
+      <h3 className="section-title">Today's Highlights</h3>
+      <div className="details-grid">
         {details.map((item) => (
-          <li key={item.label}>
-            <span className="label">{item.label}</span>
-            <span className="value">{item.value}</span>
-          </li>
+          <div className="tile" key={item.label}>
+            <span className="tile-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <p className="tile-label">{item.label}</p>
+            <p className="tile-value">{item.value}</p>
+          </div>
         ))}
-      </ul>
+      </div>
     </section>
   );
 }
