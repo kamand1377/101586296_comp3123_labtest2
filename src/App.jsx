@@ -1,122 +1,89 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from 'react';
+import { Subject, of, switchMap, map, catchError, tap } from 'rxjs';
+import { getWeather } from './services/weatherService';
+import SearchBar from './components/SearchBar';
+import WeatherCard from './components/WeatherCard';
+import WeatherDetails from './components/WeatherDetails';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  // State for the data and the UI
+  const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  // RxJS Subject that receives each search
+  const search$ = useMemo(() => new Subject(), []);
+
+  // Set up the search stream once when the app loads
+  useEffect(() => {
+    const subscription = search$
+      .pipe(
+        // Show loading and clear old errors
+        tap(() => {
+          setLoading(true);
+          setError('');
+        }),
+        // Cancel the old request if a new search starts
+        switchMap((city) =>
+          getWeather(city).pipe(
+            map((data) => ({ data })),
+            // Turn errors into a message so the stream keeps working
+            catchError((err) =>
+              of({
+                error:
+                  err.response?.status === 404
+                    ? `City "${city}" not found.`
+                    : 'Could not load weather. Please try again.',
+              })
+            )
+          )
+        )
+      )
+      .subscribe((result) => {
+        setLoading(false);
+        if (result.error) setError(result.error);
+        else setWeather(result.data);
+      });
+
+    // Load Toronto by default
+    search$.next('Toronto');
+
+    // Stop listening when the app closes
+    return () => subscription.unsubscribe();
+  }, [search$]);
+
+  // Send a new city into the stream
+  const handleSearch = (city) => search$.next(city);
+
+  // Pick a theme from the weather condition
+  const condition = weather ? weather.weather[0].main.toLowerCase() : 'default';
+  // Icons ending in "n" mean night
+  const isNight = weather ? weather.weather[0].icon.endsWith('n') : false;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className={`app theme-${condition} ${isNight ? 'night' : ''}`}>
+      <main className="container">
+        <h1 className="title">
+          Weather <span>Now</span>
+        </h1>
 
-      <div className="ticks"></div>
+        <SearchBar onSearch={handleSearch} loading={loading} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {error && <p className="error">{error}</p>}
+        {loading && !weather && <p className="status">Loading...</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {weather && (
+          <div className="weather-layout">
+            <WeatherCard weather={weather} />
+            <WeatherDetails weather={weather} />
+          </div>
+        )}
+      </main>
+
+      <footer className="footer">Weather data from OpenWeatherMap</footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
