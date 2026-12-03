@@ -1,16 +1,57 @@
-# React + Vite
+# Weather Now – COMP3123 Lab Test 2
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Student:** Kamand Rostami
+**Student ID:** 101586296
 
-Currently, two official plugins are available:
+A React weather app that shows the current weather for any city, with a theme that changes based on the conditions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Live app:** https://101586296-comp3123-labtest2.vercel.app/
 
-## React Compiler
+## API Used
+OpenWeatherMap Current Weather API (`/data/2.5/weather`), with metric units.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Features
+- Loads Toronto weather on start
+- Search any city
+- Weather icons from OpenWeatherMap
+- Background changes with weather and day/night
+- Shows temperature, feels like, min/max, humidity, pressure, wind, visibility, cloudiness, sunrise, and sunset
+- Error message for invalid cities
 
-## Expanding the ESLint configuration
+## Tech
+React (Vite), Axios, RxJS (Subject, switchMap, catchError), useState, useEffect, props
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Setup
+```bash
+npm install
+```
+Create a `.env` file in the root:
+```
+VITE_WEATHER_API_KEY=your_api_key
+```
+Then run:
+```bash
+npm run dev
+```
+
+## Screenshots
+
+**Home page (Toronto)**
+![Home](screenshots/home.png)
+
+**Search result**
+![Search](screenshots/search.png)
+
+**Invalid city error**
+![Error](screenshots/error.png)
+
+**Postman API response**
+![Postman](screenshots/postman.png)
+
+**Live app on Vercel**
+![Live](screenshots/live.png)
+
+## Notes
+- Temperatures are in Celsius.
+- Times show the searched city's local time.
+- The API key is stored in a `.env` file locally and as an environment variable on Vercel.
